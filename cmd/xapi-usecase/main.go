@@ -4,7 +4,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/y-writings/xapi-usecase/internal/cli"
+	"github.com/yororaji/xapi-usecase/internal/cli"
 )
 
 func main() {

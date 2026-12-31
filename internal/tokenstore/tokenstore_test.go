@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/y-writings/xapi-usecase/internal/xoauth"
+	"github.com/yororaji/xapi-usecase/internal/xoauth"
 )
 
 func TestSaveWritesJSONWith0600Permission(t *testing.T) {

@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/y-writings/xapi-usecase/internal/tokenstore"
-	"github.com/y-writings/xapi-usecase/internal/xoauth"
+	"github.com/yororaji/xapi-usecase/internal/tokenstore"
+	"github.com/yororaji/xapi-usecase/internal/xoauth"
 )
 
 const (

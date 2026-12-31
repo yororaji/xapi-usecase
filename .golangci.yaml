@@ -32,9 +32,9 @@ formatters:
     - goimports
   settings:
     gofumpt:
-      module-path: github.com/y-writings/xapi-usecase
+      module-path: github.com/yororaji/xapi-usecase
     goimports:
       local-prefixes:
-        - github.com/y-writings/xapi-usecase
+        - github.com/yororaji/xapi-usecase
   exclusions:
     generated: strict

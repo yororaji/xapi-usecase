@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/y-writings/xapi-usecase/internal/output"
-	"github.com/y-writings/xapi-usecase/internal/xapi"
+	"github.com/yororaji/xapi-usecase/internal/output"
+	"github.com/yororaji/xapi-usecase/internal/xapi"
 )
 
 func TestUserPostsResolvesUserPagesAndKeepsAllPostText(t *testing.T) {
