@@ -10,7 +10,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/y-writings/xapi-usecase/internal/xapi"
+	"github.com/yororaji/xapi-usecase/internal/xapi"
 )
 
 const (

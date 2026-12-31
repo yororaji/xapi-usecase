@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/y-writings/xapi-usecase/internal/xoauth"
+	"github.com/yororaji/xapi-usecase/internal/xoauth"
 )
 
 type savedToken struct {

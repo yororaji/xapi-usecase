@@ -1,4 +1,4 @@
-module github.com/y-writings/xapi-usecase
+module github.com/yororaji/xapi-usecase
 
 go 1.26.3
 

@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/y-writings/xapi-usecase/internal/output"
-	"github.com/y-writings/xapi-usecase/internal/tokenstore"
-	"github.com/y-writings/xapi-usecase/internal/xoauth"
+	"github.com/yororaji/xapi-usecase/internal/output"
+	"github.com/yororaji/xapi-usecase/internal/tokenstore"
+	"github.com/yororaji/xapi-usecase/internal/xoauth"
 )
 
 func TestSearchUsesSavedLoginTokenWithoutClientID(t *testing.T) {
