@@ -133,21 +133,16 @@ func TestSaveTightensExistingPermissionsAndReplacesToken(t *testing.T) {
 	assertSavedValue(t, saved, "expires_at", "2026-06-07T13:14:15Z")
 }
 
-func TestDefaultPathUsesUserConfigDir(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", dir)
+func TestDefaultPathIgnoresXDGConfigHome(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 
 	path, err := DefaultPath()
 	if err != nil {
-		t.Fatalf("DefaultPath() error = %v", err)
+		t.Fatal(err)
 	}
-
-	configDir, err := os.UserConfigDir()
-	if err != nil {
-		t.Fatalf("UserConfigDir() error = %v", err)
-	}
-
-	want := filepath.Join(configDir, "xapi-usecase", "token.json")
+	want := filepath.Join(home, ".config", "yororaji", "xapi-usecase", "token.json")
 	if path != want {
 		t.Fatalf("DefaultPath() = %q, want %q", path, want)
 	}

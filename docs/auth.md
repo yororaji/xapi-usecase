@@ -41,7 +41,12 @@ go run ./cmd/xapi-usecase auth login --client-id "your-client-id"
 
 ## Token File
 
-The login command saves a JSON token file with file permission `0600`.
+On macOS and Linux, login, bookmarks, search and user-posts share
+`$HOME/.config/yororaji/xapi-usecase/token.json`. The CLI ignores
+`XDG_CONFIG_HOME` for this default and never searches the previous location.
+The token directory uses mode `0700` and the file uses `0600`. Keep it out of
+Git and logs. To maintain a separate login, pass the same `--token-file PATH`
+to login and subsequent commands. Use a dedicated private directory for it.
 
 The token file contains:
 
@@ -58,12 +63,34 @@ The token file does not contain:
 - `code_verifier`
 - `state`
 
-After authentication, use [`bookmarks list`](bookmarks.md) to retrieve bookmarked
-Posts or [`search`](../README.md#search-external-resources) to find external
-resources in recent Posts. Both commands read this token file by default, or the
-file selected with `--token-file`.
-
-Both commands refresh tokens expiring within five minutes and retry a failed
+Authenticated commands refresh tokens expiring within five minutes and retry a failed
 request once after `401 Unauthorized`. Refresh requires `offline.access` and
 `--client-id` or `XAPI_USECASE_CLIENT_ID`; the refreshed token is saved back to the
 same file. A valid access token can be used without a client ID.
+
+## Migrate an existing login
+
+If you used the previous default, stop running CLI commands and run this once
+from the repository root before logging in again.
+
+```sh
+mise run auth:migrate-token
+```
+
+The task copies the file byte for byte and leaves the original in place.
+It reads the previous platform default from Go's `os.UserConfigDir()`.
+
+- macOS uses `$HOME/Library/Application Support/xapi-usecase/token.json`.
+- Linux uses `${XDG_CONFIG_HOME:-$HOME/.config}/xapi-usecase/token.json`.
+  Run the task with the same environment you used for the previous login.
+
+An identical destination is safe to migrate again. A different destination
+stops the task and leaves both files intact. This can happen after a refresh.
+Keep using the current login if it works. If the source is missing and you
+have no saved login, follow [Login](#login).
+
+To roll back, switch back to the previous CLI version. It reads the untouched
+original automatically. If a refresh has invalidated that login, run
+`go run ./cmd/xapi-usecase auth login` with the previous version and your
+client ID configured. Once you no longer need rollback, remove the old copy
+only if it is distinct from the current file.
