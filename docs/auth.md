@@ -85,11 +85,16 @@ It reads the previous platform default from Go's `os.UserConfigDir()`.
 - Linux uses `${XDG_CONFIG_HOME:-$HOME/.config}/xapi-usecase/token.json`.
   Run the task with the same environment you used for the previous login.
 
-Running the task again after a successful move leaves the current login alone.
-If removal fails, correct the reported error and rerun the task before using the CLI.
+The task exits successfully and prints one line explaining the result. If
+neither file exists, it reports `No OAuth token to migrate.` You can
+[log in](#login) when ready. If only the new file exists or the paths share
+a location, the task reports why no move is needed.
+
+A conflict or filesystem error returns a nonzero status. Follow the diagnostic
+and rerun the task before using the CLI.
 It removes the old file when both files match and keeps the login if both
 paths refer to the same directory. A different destination stops the task
-and preserves both files. If neither file exists, follow [Login](#login).
+and preserves both files.
 
 To use the previous CLI after migrating, point it at the moved file. For
 example, from the previous version's repository root run
