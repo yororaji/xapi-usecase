@@ -20,9 +20,7 @@ func TestMigrate(t *testing.T) {
 	source := filepath.Join(config, "xapi-usecase", "token.json")
 	dir := filepath.Join(home, ".config", "yororaji", "xapi-usecase")
 	target := filepath.Join(dir, "token.json")
-	if err := migrate(); err == nil {
-		t.Fatal("missing source should fail")
-	}
+	checkMigration(t, "No OAuth token to migrate.")
 
 	if err := os.MkdirAll(filepath.Dir(source), 0o700); err != nil {
 		t.Fatal(err)
@@ -31,10 +29,11 @@ func TestMigrate(t *testing.T) {
 	if err := os.WriteFile(source, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	for range 2 {
-		if err := migrate(); err != nil {
-			t.Fatal(err)
-		}
+	for _, want := range []string{
+		"Moved OAuth token to the default location.",
+		"OAuth token already migrated.",
+	} {
+		checkMigration(t, want)
 		for path, mode := range map[string]os.FileMode{dir: 0o700, target: 0o600} {
 			info, err := os.Stat(path)
 			if err != nil || info.Mode().Perm() != mode {
@@ -51,9 +50,7 @@ func TestMigrate(t *testing.T) {
 	if err := os.WriteFile(source, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := migrate(); err != nil {
-		t.Fatal(err)
-	}
+	checkMigration(t, "Moved OAuth token to the default location.")
 	if _, err := os.Lstat(source); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("identical legacy token remains")
 	}
@@ -66,7 +63,7 @@ func TestMigrate(t *testing.T) {
 	if err := os.WriteFile(target, newer, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := migrate(); err == nil {
+	if _, err := migrate(); err == nil {
 		t.Fatal("different target should fail")
 	}
 	checkBytes(t, source, data)
@@ -103,9 +100,28 @@ func TestMigrateSameLocation(t *testing.T) {
 	}
 	for _, path := range []string{config, alias} {
 		t.Setenv("XDG_CONFIG_HOME", path)
-		if err := migrate(); err != nil {
-			t.Fatal(err)
-		}
+		checkMigration(t, "OAuth token paths already refer to the same location.")
 		checkBytes(t, target, data)
+	}
+}
+
+func checkMigration(t *testing.T, want string) {
+	t.Helper()
+	got, err := migrate()
+	if err != nil || got != want {
+		t.Fatalf("migrate() = %q, %v; want %q, nil", got, err, want)
+	}
+}
+
+func TestMissingSourceDoesNotHideInvalidDestination(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	target := filepath.Join(home, ".config", "yororaji", "xapi-usecase", "token.json")
+	if err := os.MkdirAll(target, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrate(); err == nil {
+		t.Fatal("invalid destination must not count as migrated")
 	}
 }
