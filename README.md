@@ -27,6 +27,11 @@ The CLI does not use or store a client secret.
 
 ## Quick Start
 
+Already signed in with an earlier version? Run `mise run auth:migrate-token`
+from the repository root once to move the previous default login to
+`$HOME/.config/yororaji/xapi-usecase/token.json` on macOS or Linux.
+See [migration and rollback](docs/auth.md#migrate-an-existing-login).
+
 Authenticate, then retrieve one page of bookmarked Posts:
 
 ```sh

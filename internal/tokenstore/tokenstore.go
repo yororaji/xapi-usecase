@@ -19,12 +19,12 @@ type savedToken struct {
 }
 
 func DefaultPath() (string, error) {
-	configDir, err := os.UserConfigDir()
+	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
 
-	return filepath.Join(configDir, "xapi-usecase", "token.json"), nil
+	return filepath.Join(home, ".config", "yororaji", "xapi-usecase", "token.json"), nil
 }
 
 func Load(path string) (xoauth.Token, error) {

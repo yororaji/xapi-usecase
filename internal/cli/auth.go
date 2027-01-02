@@ -15,10 +15,9 @@ import (
 const tokenRefreshSkew = 5 * time.Minute
 
 var (
-	timeNow          = time.Now
-	defaultTokenPath = tokenstore.DefaultPath
-	newOAuthClient   = xoauth.NewClient
-	newXAPIClient    = func(accessToken string) *xapi.Client {
+	timeNow        = time.Now
+	newOAuthClient = xoauth.NewClient
+	newXAPIClient  = func(accessToken string) *xapi.Client {
 		return &xapi.Client{AccessToken: accessToken}
 	}
 )
@@ -36,7 +35,7 @@ func newAuthenticatedClient(
 		return &authenticatedClient{api: newXAPIClient(bearerToken)}, nil
 	}
 	if tokenFile == "" {
-		path, err := defaultTokenPath()
+		path, err := tokenstore.DefaultPath()
 		if err != nil {
 			return nil, err
 		}

@@ -41,7 +41,12 @@ go run ./cmd/xapi-usecase auth login --client-id "your-client-id"
 
 ## Token File
 
-The login command saves a JSON token file with file permission `0600`.
+On macOS and Linux, login, bookmarks, search and user-posts share
+`$HOME/.config/yororaji/xapi-usecase/token.json`. The CLI ignores
+`XDG_CONFIG_HOME` for this default and never searches the previous location.
+The token directory uses mode `0700` and the file uses `0600`. Keep it out of
+Git and logs. To maintain a separate login, pass the same `--token-file PATH`
+to login and subsequent commands. Use a dedicated private directory for it.
 
 The token file contains:
 
@@ -58,12 +63,37 @@ The token file does not contain:
 - `code_verifier`
 - `state`
 
-After authentication, use [`bookmarks list`](bookmarks.md) to retrieve bookmarked
-Posts or [`search`](../README.md#search-external-resources) to find external
-resources in recent Posts. Both commands read this token file by default, or the
-file selected with `--token-file`.
-
-Both commands refresh tokens expiring within five minutes and retry a failed
+Authenticated commands refresh tokens expiring within five minutes and retry a failed
 request once after `401 Unauthorized`. Refresh requires `offline.access` and
 `--client-id` or `XAPI_USECASE_CLIENT_ID`; the refreshed token is saved back to the
 same file. A valid access token can be used without a client ID.
+
+## Migrate an existing login
+
+If you used the previous default, stop running CLI commands and run this once
+from the repository root before logging in again.
+
+```sh
+mise run auth:migrate-token
+```
+
+The task moves your login, even across filesystems. It verifies that the new
+file matches the original byte for byte before removing the old file.
+It reads the previous platform default from Go's `os.UserConfigDir()`.
+
+- macOS uses `$HOME/Library/Application Support/xapi-usecase/token.json`.
+- Linux uses `${XDG_CONFIG_HOME:-$HOME/.config}/xapi-usecase/token.json`.
+  Run the task with the same environment you used for the previous login.
+
+Running the task again after a successful move leaves the current login alone.
+If removal fails, correct the reported error and rerun the task before using the CLI.
+It removes the old file when both files match and keeps the login if both
+paths refer to the same directory. A different destination stops the task
+and preserves both files. If neither file exists, follow [Login](#login).
+
+To use the previous CLI after migrating, point it at the moved file. For
+example, from the previous version's repository root run
+
+```sh
+go run ./cmd/xapi-usecase bookmarks list --token-file "$HOME/.config/yororaji/xapi-usecase/token.json"
+```

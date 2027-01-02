@@ -47,3 +47,7 @@ run = [
   { task = "lint" },
   { task = "test" },
 ]
+
+[tasks."auth:migrate-token"]
+description = "Move the previous OAuth login to the current default location"
+run = "go run ./tools/migrate-token"

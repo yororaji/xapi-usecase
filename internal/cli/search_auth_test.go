@@ -22,16 +22,16 @@ import (
 
 func TestSearchUsesSavedLoginTokenWithoutClientID(t *testing.T) {
 	fixedNow := time.Date(2026, 6, 11, 12, 0, 0, 0, time.UTC)
-	tokenFile := filepath.Join(t.TempDir(), "token.json")
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	tokenFile := filepath.Join(home, ".config", "yororaji", "xapi-usecase", "token.json")
 	if err := tokenstore.Save(tokenFile, xoauth.Token{
 		AccessToken: "saved-access",
 		ExpiresAt:   fixedNow.Add(time.Hour),
 	}); err != nil {
 		t.Fatal(err)
 	}
-	originalPath := defaultTokenPath
-	defaultTokenPath = func() (string, error) { return tokenFile, nil }
-	t.Cleanup(func() { defaultTokenPath = originalPath })
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/2/tweets/search/recent" {
@@ -71,12 +71,7 @@ func TestSearchExplicitBearerDoesNotReadOrRefreshSavedToken(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			originalPath := defaultTokenPath
-			defaultTokenPath = func() (string, error) {
-				t.Error("explicit bearer must not resolve the saved token path")
-				return "", fmt.Errorf("unexpected saved token access")
-			}
-			t.Cleanup(func() { defaultTokenPath = originalPath })
+			t.Setenv("HOME", "")
 
 			var mu sync.Mutex
 			requests := 0
