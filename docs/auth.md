@@ -77,20 +77,23 @@ from the repository root before logging in again.
 mise run auth:migrate-token
 ```
 
-The task copies the file byte for byte and leaves the original in place.
+The task moves your login, even across filesystems. It verifies that the new
+file matches the original byte for byte before removing the old file.
 It reads the previous platform default from Go's `os.UserConfigDir()`.
 
 - macOS uses `$HOME/Library/Application Support/xapi-usecase/token.json`.
 - Linux uses `${XDG_CONFIG_HOME:-$HOME/.config}/xapi-usecase/token.json`.
   Run the task with the same environment you used for the previous login.
 
-An identical destination is safe to migrate again. A different destination
-stops the task and leaves both files intact. This can happen after a refresh.
-Keep using the current login if it works. If the source is missing and you
-have no saved login, follow [Login](#login).
+Running the task again after a successful move leaves the current login alone.
+If removal fails, correct the reported error and rerun the task before using the CLI.
+It removes the old file when both files match and keeps the login if both
+paths refer to the same directory. A different destination stops the task
+and preserves both files. If neither file exists, follow [Login](#login).
 
-To roll back, switch back to the previous CLI version. It reads the untouched
-original automatically. If a refresh has invalidated that login, run
-`go run ./cmd/xapi-usecase auth login` with the previous version and your
-client ID configured. Once you no longer need rollback, remove the old copy
-only if it is distinct from the current file.
+To use the previous CLI after migrating, point it at the moved file. For
+example, from the previous version's repository root run
+
+```sh
+go run ./cmd/xapi-usecase bookmarks list --token-file "$HOME/.config/yororaji/xapi-usecase/token.json"
+```

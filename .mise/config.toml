@@ -49,5 +49,5 @@ run = [
 ]
 
 [tasks."auth:migrate-token"]
-description = "Copy the previous OAuth login to the current default location"
+description = "Move the previous OAuth login to the current default location"
 run = "go run ./tools/migrate-token"
